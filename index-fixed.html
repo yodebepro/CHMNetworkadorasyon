@@ -1,0 +1,2104 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CHMNetwork Chants d'Espérance</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f5f5 0%, #e0e0e0 100%);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #ff6b35 0%, #f7931e 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 2.2em;
+            margin-bottom: 8px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.95;
+        }
+
+        .admin-toggle {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(255,107,53,0.9);
+            color: white;
+            border: 2px solid white;
+            padding: 12px 24px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1.5em;
+            transition: all 0.3s;
+            z-index: 500;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .admin-toggle:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.4);
+        }
+
+        .language-tabs {
+            display: flex;
+            background: #ff6b35;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .tab {
+            flex: 1;
+            padding: 18px;
+            text-align: center;
+            cursor: pointer;
+            color: white;
+            font-weight: bold;
+            font-size: 1.05em;
+            transition: all 0.3s;
+            border: none;
+            background: transparent;
+        }
+
+        .tab:hover {
+            background: rgba(255,255,255,0.15);
+        }
+
+        .tab.active {
+            background: white;
+            color: #ff6b35;
+        }
+
+        .collections-view {
+            padding: 30px;
+        }
+
+        .collections {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+        }
+
+        .collection-card {
+            border-radius: 12px;
+            padding: 25px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            min-height: 140px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            position: relative;
+        }
+
+        .collection-card.disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+            filter: grayscale(100%);
+        }
+
+        .collection-card.disabled:hover {
+            transform: none;
+        }
+
+        .collection-card:not(.disabled):hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 28px rgba(0,0,0,0.2);
+        }
+
+        .collection-toggle {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(255,255,255,0.3);
+            border: 2px solid white;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 0.75em;
+            font-weight: bold;
+            cursor: pointer;
+            z-index: 10;
+            transition: all 0.3s;
+        }
+
+        .collection-toggle:hover {
+            background: rgba(255,255,255,0.5);
+        }
+
+        .admin-mode .collection-toggle {
+            display: block;
+        }
+
+        .collection-toggle {
+            display: none;
+        }
+
+        .collection-card .icon {
+            font-size: 3.5em;
+            margin-bottom: 12px;
+        }
+
+        .collection-card h3 {
+            font-size: 1.3em;
+            margin-bottom: 8px;
+        }
+
+        .collection-card .song-count {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .radio-card {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .radio-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: pulse 3s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+
+        .radio-playing::before {
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        .radio-status {
+            font-size: 0.85em;
+            margin-top: 10px;
+            padding: 5px 15px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 20px;
+            display: inline-block;
+        }
+
+        .ce { background: linear-gradient(135deg, #ff6b35 0%, #ff8c42 100%); }
+        .mj { background: linear-gradient(135deg, #b721ff 0%, #d946ff 100%); }
+        .rl { background: linear-gradient(135deg, #3b5998 0%, #5b7ac0 100%); }
+        .vr { background: linear-gradient(135deg, #00a8cc 0%, #00c6ff 100%); }
+        .rn { background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%); }
+        .ee { background: linear-gradient(135deg, #8b7355 0%, #a0826d 100%); }
+        .or { background: linear-gradient(135deg, #795548 0%, #8d6e63 100%); }
+        .ga { background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%); }
+        .rnc { background: linear-gradient(135deg, #16a085 0%, #1abc9c 100%); }
+        .cb { background: linear-gradient(135deg, #2980b9 0%, #3498db 100%); }
+        .cs { background: linear-gradient(135deg, #c0392b 0%, #e74c3c 100%); }
+
+        .songs-list {
+            display: none;
+            padding: 30px;
+        }
+
+        .songs-list.active {
+            display: block;
+        }
+
+        .collection-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 3px solid #ff6b35;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .collection-title {
+            font-size: 2em;
+            color: #ff6b35;
+            font-weight: bold;
+        }
+
+        .collection-quick-add {
+            background: #27ae60;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9em;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: none;
+        }
+
+        .admin-mode .collection-quick-add {
+            display: inline-block;
+        }
+
+        .collection-quick-add:hover {
+            background: #229954;
+            transform: translateY(-2px);
+        }
+
+        .back-button {
+            background: #ff6b35;
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: all 0.3s;
+            box-shadow: 0 4px 12px rgba(255, 107, 53, 0.3);
+        }
+
+        .back-button:hover {
+            background: #e55a25;
+            transform: translateY(-2px);
+        }
+
+        .search-bar {
+            margin-bottom: 25px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 15px 20px;
+            font-size: 1.05em;
+            border: 2px solid #ddd;
+            border-radius: 30px;
+            transition: all 0.3s;
+            background: #f8f9fa;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #ff6b35;
+            background: white;
+        }
+
+        .songs-grid {
+            display: grid;
+            gap: 12px;
+        }
+
+        .song-item {
+            background: #f8f9fa;
+            padding: 18px 24px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 4px solid transparent;
+        }
+
+        .song-item:hover {
+            background: #fff3e0;
+            border-left-color: #ff6b35;
+        }
+
+        .song-item.no-lyrics {
+            opacity: 0.6;
+            background: #fff3cd;
+        }
+
+        .song-item-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex: 1;
+        }
+
+        .song-number {
+            font-weight: bold;
+            background: #ff6b35;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 25px;
+            min-width: 60px;
+            text-align: center;
+            font-size: 1.05em;
+        }
+
+        .song-title {
+            font-size: 1.1em;
+            font-weight: 500;
+        }
+
+        .song-status {
+            font-size: 0.85em;
+            padding: 4px 12px;
+            border-radius: 12px;
+            margin-left: 10px;
+        }
+
+        .status-complete {
+            background: #27ae60;
+            color: white;
+        }
+
+        .status-empty {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .song-actions {
+            display: none;
+            gap: 8px;
+            margin-left: 15px;
+        }
+
+        .admin-mode .song-actions {
+            display: flex;
+        }
+
+        .action-btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9em;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-edit {
+            background: #3498db;
+            color: white;
+        }
+
+        .btn-edit:hover {
+            background: #2980b9;
+        }
+
+        .btn-delete {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .btn-delete:hover {
+            background: #c0392b;
+        }
+
+        .btn-view {
+            background: #27ae60;
+            color: white;
+        }
+
+        .btn-view:hover {
+            background: #229954;
+        }
+
+        .song-viewer {
+            display: none;
+            padding: 30px;
+        }
+
+        .song-viewer.active {
+            display: block;
+        }
+
+        .song-controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .control-btn {
+            background: white;
+            border: 2px solid #ff6b35;
+            color: #ff6b35;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.95em;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .control-btn:hover {
+            background: #ff6b35;
+            color: white;
+        }
+
+        .song-content {
+            background: #f8f9fa;
+            padding: 40px;
+            border-radius: 12px;
+            line-height: 2;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .song-header {
+            font-size: 2.2em;
+            color: #ff6b35;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 3px solid #ff6b35;
+        }
+
+        .lyrics {
+            font-size: 1.15em;
+            color: #333;
+            white-space: pre-line;
+        }
+
+        .no-lyrics-message {
+            text-align: center;
+            padding: 60px;
+            color: #999;
+        }
+
+        .radio-player-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.9);
+            z-index: 3000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .radio-player-modal.active {
+            display: flex;
+        }
+
+        .radio-player-content {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            padding: 40px;
+            border-radius: 20px;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+            text-align: center;
+            color: white;
+        }
+
+        .radio-player-header {
+            font-size: 2em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .radio-player-subtitle {
+            font-size: 1.2em;
+            margin-bottom: 30px;
+            opacity: 0.9;
+        }
+
+        .radio-visualizer {
+            height: 100px;
+            margin: 30px 0;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        .radio-bar {
+            width: 8px;
+            background: white;
+            border-radius: 4px;
+            transition: height 0.3s;
+        }
+
+        .radio-bar.playing {
+            animation: bounce 0.8s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { height: 20px; }
+            50% { height: 60px; }
+        }
+
+        .radio-controls {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+
+        .radio-btn {
+            background: white;
+            color: #e74c3c;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1.2em;
+            font-weight: 600;
+            transition: all 0.3s;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        .radio-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.3);
+        }
+
+        .radio-btn.playing {
+            background: #27ae60;
+            color: white;
+        }
+
+        .volume-control {
+            margin-top: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .volume-slider {
+            width: 200px;
+            height: 6px;
+            border-radius: 3px;
+            background: rgba(255,255,255,0.3);
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .volume-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: white;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .volume-slider::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: white;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .password-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.9);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .password-modal.active {
+            display: flex;
+        }
+
+        .password-content {
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            max-width: 400px;
+            width: 90%;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+
+        .password-content h2 {
+            color: #ff6b35;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .password-content p {
+            color: #666;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        .login-input {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.1em;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .login-input:focus {
+            outline: none;
+            border-color: #ff6b35;
+        }
+
+        .password-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .password-btn {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1em;
+            transition: all 0.3s;
+        }
+
+        .btn-submit {
+            background: #27ae60;
+            color: white;
+        }
+
+        .btn-submit:hover {
+            background: #229954;
+        }
+
+        .btn-cancel-pwd {
+            background: #95a5a6;
+            color: white;
+        }
+
+        .btn-cancel-pwd:hover {
+            background: #7f8c8d;
+        }
+
+        .error-message {
+            color: #e74c3c;
+            text-align: center;
+            margin-top: 15px;
+            font-weight: 600;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        .admin-panel {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            overflow-y: auto;
+        }
+
+        .admin-panel.active {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 20px;
+        }
+
+        .admin-content {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            max-width: 800px;
+            width: 100%;
+            margin: 20px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 3px solid #ff6b35;
+        }
+
+        .admin-header h2 {
+            color: #ff6b35;
+            font-size: 2em;
+        }
+
+        .admin-logout {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .admin-logout:hover {
+            background: #c0392b;
+        }
+
+        .close-admin {
+            background: #95a5a6;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+
+        .import-form {
+            margin-top: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-group select,
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+            font-family: inherit;
+        }
+
+        .form-group textarea {
+            min-height: 300px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #ff6b35;
+        }
+
+        .current-collection-badge {
+            display: inline-block;
+            background: #e3f2fd;
+            color: #1976d2;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            margin-bottom: 15px;
+            border: 2px solid #2196f3;
+        }
+
+        .btn-save {
+            background: #27ae60;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: 600;
+            width: 100%;
+            transition: all 0.3s;
+        }
+
+        .btn-save:hover {
+            background: #229954;
+        }
+
+        .btn-cancel {
+            background: #95a5a6;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: 600;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .editing-mode {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #2196f3;
+        }
+
+        .editing-mode h4 {
+            color: #1976d2;
+            margin-bottom: 5px;
+        }
+
+        .bulk-import {
+            margin-top: 30px;
+            padding: 20px;
+            background: #e3f2fd;
+            border-radius: 8px;
+            border-left: 4px solid #2196f3;
+        }
+
+        .bulk-import h3 {
+            color: #1976d2;
+            margin-bottom: 15px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            color: #ff6b35;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.7);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            max-width: 500px;
+            text-align: center;
+        }
+
+        .modal-content h3 {
+            color: #e74c3c;
+            margin-bottom: 20px;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .modal-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1em;
+        }
+
+        .modal-btn-confirm {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .modal-btn-cancel {
+            background: #95a5a6;
+            color: white;
+        }
+
+        .collection-manager {
+            margin-top: 30px;
+            padding: 20px;
+            background: #fff3cd;
+            border-radius: 8px;
+            border-left: 4px solid #ffc107;
+        }
+
+        .collection-manager h3 {
+            color: #856404;
+            margin-bottom: 15px;
+        }
+
+        .collection-toggles {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+        }
+
+        .collection-toggle-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+            border: 2px solid #ddd;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 50px;
+            height: 24px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: 0.4s;
+            border-radius: 24px;
+        }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: 0.4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .toggle-slider {
+            background-color: #27ae60;
+        }
+
+        input:checked + .toggle-slider:before {
+            transform: translateX(26px);
+        }
+
+        @media print {
+            .header, .language-tabs, .back-button, .search-bar, .control-btn, .admin-toggle, .song-actions {
+                display: none !important;
+            }
+            
+            .song-content {
+                box-shadow: none;
+                padding: 20px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .collections {
+                grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            }
+
+            .song-actions {
+                flex-direction: column;
+                width: 100%;
+            }
+
+            .action-btn {
+                width: 100%;
+            }
+            
+            .admin-content {
+                padding: 20px;
+                margin: 10px;
+            }
+
+            .radio-player-content {
+                padding: 30px 20px;
+            }
+
+            .volume-slider {
+                width: 150px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎵 CHMNetwork</h1>
+            <p>Chants d'Espérance</p>
+        </div>
+
+        <button class="admin-toggle" onclick="requestAdminAccess()" title="Administration">
+            🔐
+        </button>
+
+        <div class="language-tabs">
+            <button class="tab active" data-lang="francais">
+                📖 Français <span id="count-fr">(0)</span>
+            </button>
+            <button class="tab" data-lang="creole">
+                📖 Ayisyen <span id="count-cr">(0)</span>
+            </button>
+        </div>
+
+        <div id="main-view" class="collections-view">
+            <div class="collections" id="collections-container">
+                <!-- Collections will be dynamically loaded here -->
+            </div>
+        </div>
+
+        <div id="songs-list" class="songs-list">
+            <div class="collection-header">
+                <button class="back-button" onclick="showMain()">← Retour</button>
+                <div class="collection-title" id="current-collection-title"></div>
+                <button class="collection-quick-add" onclick="quickAddToCurrentCollection()">
+                    + Ajouter Cantique
+                </button>
+            </div>
+            
+            <div class="search-bar">
+                <input type="text" class="search-input" placeholder="🔍 Rechercher..." id="search-input">
+            </div>
+
+            <div id="songs-container" class="songs-grid"></div>
+        </div>
+
+        <div id="song-viewer" class="song-viewer">
+            <div class="song-controls">
+                <button class="back-button" onclick="showSongsList()">← Retour</button>
+                <button class="control-btn" onclick="printSong()">🖨️ Imprimer</button>
+                <button class="control-btn" onclick="shareSong()">📤 Partager</button>
+                <button class="control-btn" onclick="increaseFontSize()">A+</button>
+                <button class="control-btn" onclick="decreaseFontSize()">A-</button>
+            </div>
+            
+            <div class="song-content" id="song-content"></div>
+        </div>
+    </div>
+
+    <!-- RADIO PLAYER MODAL -->
+    <div id="radio-player-modal" class="radio-player-modal">
+        <div class="radio-player-content">
+            <h2 class="radio-player-header">📻 CHMNetwork.net</h2>
+            <p class="radio-player-subtitle">Radio en Direct</p>
+            
+            <div class="radio-visualizer" id="radio-visualizer">
+                <div class="radio-bar"></div>
+                <div class="radio-bar"></div>
+                <div class="radio-bar"></div>
+                <div class="radio-bar"></div>
+                <div class="radio-bar"></div>
+                <div class="radio-bar"></div>
+                <div class="radio-bar"></div>
+            </div>
+
+            <div class="radio-controls">
+                <button class="radio-btn" id="play-pause-btn" onclick="toggleRadio()">
+                    ▶ Écouter
+                </button>
+                <button class="radio-btn" onclick="closeRadioPlayer()">
+                    ✖ Fermer
+                </button>
+            </div>
+
+            <div class="volume-control">
+                <span style="font-size: 1.5em;">🔉</span>
+                <input type="range" 
+                       class="volume-slider" 
+                       id="volume-slider" 
+                       min="0" 
+                       max="100" 
+                       value="70"
+                       onchange="setVolume(this.value)">
+                <span style="font-size: 1.5em;">🔊</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- LOGIN MODAL -->
+    <div id="password-modal" class="password-modal">
+        <div class="password-content">
+            <h2>🔐 Accès Administration</h2>
+            <p>Connexion requise</p>
+            <input type="text" 
+                   id="admin-username" 
+                   class="login-input" 
+                   placeholder="Nom d'utilisateur"
+                   autocomplete="username">
+            <input type="password" 
+                   id="admin-password" 
+                   class="login-input" 
+                   placeholder="Mot de passe"
+                   autocomplete="current-password"
+                   onkeypress="if(event.key==='Enter') verifyPassword()">
+            <div class="password-buttons">
+                <button class="password-btn btn-cancel-pwd" onclick="closePasswordModal()">Annuler</button>
+                <button class="password-btn btn-submit" onclick="verifyPassword()">Connexion</button>
+            </div>
+            <div id="error-message" class="error-message">
+                ❌ Identifiants incorrects!
+            </div>
+        </div>
+    </div>
+
+    <!-- ADMIN PANEL -->
+    <div id="admin-panel" class="admin-panel">
+        <div class="admin-content">
+            <div class="admin-header">
+                <h2>🔐 Panneau d'Administration</h2>
+                <div>
+                    <button class="admin-logout" onclick="logout()">🚪 Déconnexion</button>
+                    <button class="close-admin" onclick="toggleAdminPanel()">✖ Fermer</button>
+                </div>
+            </div>
+
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="stat-number" id="stat-total">0</div>
+                    <div class="stat-label">Total Cantiques</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="stat-complete">0</div>
+                    <div class="stat-label">Avec Paroles</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="stat-empty">0</div>
+                    <div class="stat-label">Sans Paroles</div>
+                </div>
+            </div>
+
+            <div class="import-form">
+                <div id="editing-indicator" class="editing-mode" style="display: none;">
+                    <h4>📝 Mode Édition</h4>
+                    <p>Vous modifiez le cantique <strong id="editing-song-info"></strong></p>
+                </div>
+
+                <div id="quick-add-indicator" class="current-collection-badge" style="display: none;">
+                    📚 Ajout rapide à: <strong id="quick-add-collection-name"></strong>
+                </div>
+
+                <h3 style="margin-bottom: 20px; color: #333;">
+                    <span id="form-title">Ajouter un Cantique</span>
+                </h3>
+                
+                <div class="form-group">
+                    <label>Langue (correspond à l'onglet actif)</label>
+                    <select id="admin-lang" disabled style="background: #f0f0f0; cursor: not-allowed;">
+                        <option value="francais">Français</option>
+                        <option value="creole">Ayisyen</option>
+                    </select>
+                    <small style="color: #666; font-size: 0.85em; display: block; margin-top: 5px;">
+                        💡 La langue est automatiquement définie selon l'onglet actif en haut
+                    </small>
+                </div>
+
+                <div class="form-group">
+                    <label>Collection</label>
+                    <select id="admin-collection">
+                        <option value="ce">Chant d'Espérance</option>
+                        <option value="mj">Mélodies Joyeuses</option>
+                        <option value="vr">La Voix du Réveil</option>
+                        <option value="rn">Réveillons-Nous</option>
+                        <option value="ee">Echo des Elus</option>
+                        <option value="or">L'Ombre du Réveil</option>
+                        <option value="ga">Gloire à l'Agneau</option>
+                        <option value="rnc">Réveillons-Nous Chrétiens</option>
+                        <option value="cb">Les Cantiques de Beraca</option>
+                        <option value="cs">Des Cantiques Spéciaux</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Numéro du Cantique</label>
+                    <input type="number" id="admin-number" placeholder="Ex: 55" min="1">
+                </div>
+
+                <div class="form-group">
+                    <label>Titre</label>
+                    <input type="text" id="admin-title" placeholder="Titre du cantique">
+                </div>
+
+                <div class="form-group">
+                    <label>Paroles Complètes</label>
+                    <textarea id="admin-lyrics" placeholder="Collez les paroles complètes ici..."></textarea>
+                </div>
+
+                <button class="btn-save" onclick="saveSong()">💾 Sauvegarder le Cantique</button>
+                <button class="btn-cancel" onclick="cancelEdit()" id="cancel-btn" style="display: none;">❌ Annuler</button>
+            </div>
+
+            <!-- COLLECTION MANAGER -->
+            <div class="collection-manager">
+                <h3>🎛️ Gestion des Collections</h3>
+                <p style="margin-bottom: 15px; font-size: 0.9em;">Activez ou désactivez les collections visibles sur la page principale</p>
+                <div class="collection-toggles" id="collection-toggles">
+                    <!-- Toggles will be dynamically loaded here -->
+                </div>
+            </div>
+
+            <div class="bulk-import">
+                <h3>📦 Import/Export en Masse</h3>
+                <p style="margin-bottom: 15px;">Sauvegardez ou chargez toutes vos données</p>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <button class="control-btn" onclick="exportData()">📥 Télécharger Données (JSON)</button>
+                    <button class="control-btn" onclick="document.getElementById('import-file').click()">📤 Charger Données (JSON)</button>
+                    <input type="file" id="import-file" accept=".json" style="display: none;" onchange="importData(event)">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- DELETE CONFIRMATION MODAL -->
+    <div id="delete-modal" class="modal">
+        <div class="modal-content">
+            <h3>⚠️ Confirmer la suppression</h3>
+            <p>Êtes-vous sûr de vouloir supprimer ce cantique?</p>
+            <p style="margin-top: 10px;"><strong id="delete-song-info"></strong></p>
+            <p style="margin-top: 10px; color: #e74c3c; font-size: 0.9em;">Cette action est irréversible!</p>
+            <div class="modal-actions">
+                <button class="modal-btn modal-btn-cancel" onclick="closeDeleteModal()">Annuler</button>
+                <button class="modal-btn modal-btn-confirm" onclick="confirmDelete()">Supprimer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- HIDDEN AUDIO ELEMENT FOR RADIO -->
+    <audio id="radio-audio" preload="none">
+        <source src="https://c13.radioboss.fm:8254/stream" type="audio/mpeg">
+    </audio>
+
+    <script>
+        // ADMIN CREDENTIALS
+        const ADMIN_USERNAME = "11Yodebepro11@";
+        const ADMIN_PASSWORD = "Ffifa@_";
+        
+        let isAdminAuthenticated = false;
+        
+        // RADIO PLAYER
+        const radioAudio = document.getElementById('radio-audio');
+        let isRadioPlaying = false;
+
+        // COLLECTIONS CONFIGURATION
+        const collectionsConfig = {
+            ce: { name: "Chant d'Espérance", icon: "🎼", color: "ce", enabled: true },
+            mj: { name: "Mélodies Joyeuses", icon: "🎵", color: "mj", enabled: true },
+            radio: { name: "CHMNetwork.net", icon: "📻", color: "radio-card", enabled: true, isRadio: true },
+            vr: { name: "La Voix du Réveil", icon: "🔔", color: "vr", enabled: true },
+            rn: { name: "Réveillons-Nous", icon: "⭐", color: "rn", enabled: true },
+            ee: { name: "Echo des Elus", icon: "💫", color: "ee", enabled: true },
+            or: { name: "L'Ombre du Réveil", icon: "🌙", color: "or", enabled: true },
+            ga: { name: "Gloire à l'Agneau", icon: "🐑", color: "ga", enabled: true },
+            rnc: { name: "Réveillons-Nous Chrétiens", icon: "✝️", color: "rnc", enabled: true },
+            cb: { name: "Les Cantiques de Beraca", icon: "🎶", color: "cb", enabled: true },
+            cs: { name: "Des Cantiques Spéciaux", icon: "⭐", color: "cs", enabled: true }
+        };
+
+        function openRadioPlayer() {
+            document.getElementById('radio-player-modal').classList.add('active');
+        }
+
+        function closeRadioPlayer() {
+            stopRadio();
+            document.getElementById('radio-player-modal').classList.remove('active');
+        }
+
+        function toggleRadio() {
+            if (isRadioPlaying) {
+                stopRadio();
+            } else {
+                playRadio();
+            }
+        }
+
+        function playRadio() {
+            radioAudio.play().then(() => {
+                isRadioPlaying = true;
+                document.getElementById('play-pause-btn').innerHTML = '⏸ Pause';
+                document.getElementById('play-pause-btn').classList.add('playing');
+                const radioCard = document.querySelector('.radio-card');
+                if (radioCard) radioCard.classList.add('radio-playing');
+                const radioStatus = document.getElementById('radio-status');
+                if (radioStatus) radioStatus.textContent = '🔴 EN DIRECT';
+                
+                const bars = document.querySelectorAll('.radio-bar');
+                bars.forEach((bar, index) => {
+                    bar.classList.add('playing');
+                    bar.style.animationDelay = `${index * 0.1}s`;
+                });
+            }).catch(error => {
+                console.error('Error playing radio:', error);
+                alert('Erreur lors de la lecture de la radio. Veuillez réessayer.');
+            });
+        }
+
+        function stopRadio() {
+            radioAudio.pause();
+            radioAudio.currentTime = 0;
+            isRadioPlaying = false;
+            document.getElementById('play-pause-btn').innerHTML = '▶ Écouter';
+            document.getElementById('play-pause-btn').classList.remove('playing');
+            const radioCard = document.querySelector('.radio-card');
+            if (radioCard) radioCard.classList.remove('radio-playing');
+            const radioStatus = document.getElementById('radio-status');
+            if (radioStatus) radioStatus.textContent = '▶ Cliquez pour Écouter';
+            
+            const bars = document.querySelectorAll('.radio-bar');
+            bars.forEach(bar => bar.classList.remove('playing'));
+        }
+
+        function setVolume(value) {
+            radioAudio.volume = value / 100;
+        }
+
+        radioAudio.volume = 0.7;
+
+        // Load collections configuration from localStorage
+        function loadCollectionsConfig() {
+            const saved = localStorage.getItem('collectionsConfig');
+            if (saved) {
+                const savedConfig = JSON.parse(saved);
+                for (let key in savedConfig) {
+                    if (collectionsConfig[key]) {
+                        collectionsConfig[key].enabled = savedConfig[key].enabled;
+                    }
+                }
+            }
+        }
+
+        function saveCollectionsConfig() {
+            const config = {};
+            for (let key in collectionsConfig) {
+                config[key] = { enabled: collectionsConfig[key].enabled };
+            }
+            localStorage.setItem('collectionsConfig', JSON.stringify(config));
+        }
+
+        function toggleCollectionVisibility(collectionKey) {
+            collectionsConfig[collectionKey].enabled = !collectionsConfig[collectionKey].enabled;
+            saveCollectionsConfig();
+            renderCollections();
+        }
+
+        function renderCollections() {
+            const container = document.getElementById('collections-container');
+            container.innerHTML = '';
+
+            for (let key in collectionsConfig) {
+                const config = collectionsConfig[key];
+                const card = document.createElement('div');
+                card.className = `collection-card ${config.color}${!config.enabled ? ' disabled' : ''}`;
+                
+                if (config.isRadio) {
+                    card.id = 'radio-card';
+                    card.onclick = config.enabled ? openRadioPlayer : null;
+                    card.innerHTML = `
+                        <div class="icon">${config.icon}</div>
+                        <h3>${config.name}</h3>
+                        <div class="song-count">Radio en Direct</div>
+                        <div class="radio-status" id="radio-status">▶ Cliquez pour Écouter</div>
+                        <button class="collection-toggle" onclick="event.stopPropagation(); toggleCollectionVisibility('${key}')">
+                            ${config.enabled ? 'ON' : 'OFF'}
+                        </button>
+                    `;
+                } else {
+                    card.dataset.collection = key;
+                    if (config.enabled) {
+                        card.onclick = function() {
+                            currentCollection = key;
+                            showSongsList();
+                        };
+                    }
+                    card.innerHTML = `
+                        <div class="icon">${config.icon}</div>
+                        <h3>${config.name}</h3>
+                        <div class="song-count">Cantiques</div>
+                        <button class="collection-toggle" onclick="event.stopPropagation(); toggleCollectionVisibility('${key}')">
+                            ${config.enabled ? 'ON' : 'OFF'}
+                        </button>
+                    `;
+                }
+                
+                container.appendChild(card);
+            }
+        }
+
+        function renderCollectionToggles() {
+            const container = document.getElementById('collection-toggles');
+            container.innerHTML = '';
+
+            for (let key in collectionsConfig) {
+                const config = collectionsConfig[key];
+                const item = document.createElement('div');
+                item.className = 'collection-toggle-item';
+                item.innerHTML = `
+                    <span>${config.icon} ${config.name}</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" ${config.enabled ? 'checked' : ''} 
+                               onchange="toggleCollectionVisibility('${key}')">
+                        <span class="toggle-slider"></span>
+                    </label>
+                `;
+                container.appendChild(item);
+            }
+        }
+        
+        const songTitles = {
+            francais: {
+                ce: {
+                    1: "Marchons avec joie",
+                    2: "Sauveur, avec nous demeure",
+                    3: "Ô Dieu, notre secours",
+                    14: "Mille voix pour te louer",
+                    17: "Je suis bien content",
+                    55: "Quel ami fidèle et tendre",
+                    95: "J'aime mieux Jésus que l'or",
+                },
+                mj: {
+                    1: "À la fin de mon voyage",
+                }
+            },
+            creole: {
+                ce: {
+                    1: "Nou pral mache avèk lajwa",
+                    14: "Mouin vlé mil lang pou chanté",
+                    95: "Mouin pito gin Jezu pase gro lajan",
+                },
+                mj: {
+                    1: "Lè la vi mwen va fini",
+                }
+            }
+        };
+
+        const songsDatabase = {};
+        let currentLanguage = 'francais';
+        let currentCollection = '';
+        let currentSong = null;
+        let fontSize = 1.15;
+        let editingMode = false;
+        let editingSong = null;
+        let songToDelete = null;
+        let quickAddCollection = null;
+
+        const collectionNames = {
+            ce: "Chant d'Espérance",
+            mj: "Mélodies Joyeuses",
+            vr: "La Voix du Réveil",
+            rn: "Réveillons-Nous",
+            ee: "Echo des Elus",
+            or: "L'Ombre du Réveil",
+            ga: "Gloire à l'Agneau",
+            rnc: "Réveillons-Nous Chrétiens",
+            cb: "Les Cantiques de Beraca",
+            cs: "Des Cantiques Spéciaux"
+        };
+
+        function quickAddToCurrentCollection() {
+            if (!isAdminAuthenticated) {
+                alert('❌ Accès refusé!');
+                return;
+            }
+            
+            quickAddCollection = currentCollection;
+            document.getElementById('admin-collection').value = currentCollection;
+            document.getElementById('quick-add-indicator').style.display = 'block';
+            document.getElementById('quick-add-collection-name').textContent = collectionNames[currentCollection];
+            toggleAdminPanel();
+        }
+
+        function requestAdminAccess() {
+            if (isAdminAuthenticated) {
+                toggleAdminPanel();
+            } else {
+                document.getElementById('password-modal').classList.add('active');
+                document.getElementById('admin-username').value = '';
+                document.getElementById('admin-password').value = '';
+                document.getElementById('error-message').classList.remove('show');
+                setTimeout(() => document.getElementById('admin-username').focus(), 100);
+            }
+        }
+
+        function closePasswordModal() {
+            document.getElementById('password-modal').classList.remove('active');
+            document.getElementById('admin-username').value = '';
+            document.getElementById('admin-password').value = '';
+            document.getElementById('error-message').classList.remove('show');
+        }
+
+        function verifyPassword() {
+            const enteredUsername = document.getElementById('admin-username').value;
+            const enteredPassword = document.getElementById('admin-password').value;
+            
+            if (enteredUsername === ADMIN_USERNAME && enteredPassword === ADMIN_PASSWORD) {
+                isAdminAuthenticated = true;
+                closePasswordModal();
+                toggleAdminPanel();
+                document.body.classList.add('admin-mode');
+                renderCollections();
+                
+                if (document.getElementById('songs-list').classList.contains('active')) {
+                    showSongsList();
+                }
+            } else {
+                document.getElementById('error-message').classList.add('show');
+                document.getElementById('admin-username').value = '';
+                document.getElementById('admin-password').value = '';
+                document.getElementById('admin-username').focus();
+            }
+        }
+
+        function logout() {
+            isAdminAuthenticated = false;
+            document.body.classList.remove('admin-mode');
+            toggleAdminPanel();
+            renderCollections();
+            
+            if (document.getElementById('songs-list').classList.contains('active')) {
+                showSongsList();
+            }
+            
+            alert('✅ Déconnexion réussie!');
+        }
+
+        function initializeSongDatabase() {
+            for (let lang in songTitles) {
+                songsDatabase[lang] = {};
+                for (let coll in songTitles[lang]) {
+                    songsDatabase[lang][coll] = [];
+                    for (let num in songTitles[lang][coll]) {
+                        songsDatabase[lang][coll].push({
+                            number: parseInt(num),
+                            title: songTitles[lang][coll][num],
+                            lyrics: "",
+                            hasLyrics: false
+                        });
+                    }
+                    songsDatabase[lang][coll].sort((a, b) => a.number - b.number);
+                }
+            }
+            loadFromLocalStorage();
+        }
+
+        function saveToLocalStorage() {
+            localStorage.setItem('chantsDesperanceData', JSON.stringify(songsDatabase));
+        }
+
+        function loadFromLocalStorage() {
+            const saved = localStorage.getItem('chantsDesperanceData');
+            if (saved) {
+                const savedData = JSON.parse(saved);
+                for (let lang in savedData) {
+                    if (songsDatabase[lang]) {
+                        for (let coll in savedData[lang]) {
+                            if (songsDatabase[lang][coll]) {
+                                savedData[lang][coll].forEach(savedSong => {
+                                    const existingSong = songsDatabase[lang][coll].find(s => s.number === savedSong.number);
+                                    if (existingSong && savedSong.lyrics) {
+                                        existingSong.lyrics = savedSong.lyrics;
+                                        existingSong.hasLyrics = true;
+                                        if (savedSong.title) existingSong.title = savedSong.title;
+                                    }
+                                });
+                            } else {
+                                songsDatabase[lang][coll] = savedData[lang][coll];
+                            }
+                        }
+                    }
+                }
+            }
+            updateStats();
+        }
+
+        function toggleAdminPanel() {
+            if (!isAdminAuthenticated) {
+                requestAdminAccess();
+                return;
+            }
+            
+            const panel = document.getElementById('admin-panel');
+            panel.classList.toggle('active');
+            if (panel.classList.contains('active')) {
+                updateStats();
+                renderCollectionToggles();
+            }
+        }
+
+        function saveSong() {
+            if (!isAdminAuthenticated) {
+                alert('❌ Accès refusé! Connexion requise.');
+                return;
+            }
+            
+            // Always use the currently active language from the tab
+            const lang = currentLanguage;
+            const coll = document.getElementById('admin-collection').value;
+            const number = parseInt(document.getElementById('admin-number').value);
+            const title = document.getElementById('admin-title').value;
+            const lyrics = document.getElementById('admin-lyrics').value;
+
+            if (!number || !lyrics.trim()) {
+                alert('Veuillez remplir au moins le numéro et les paroles!');
+                return;
+            }
+
+            if (!songsDatabase[lang]) songsDatabase[lang] = {};
+            if (!songsDatabase[lang][coll]) songsDatabase[lang][coll] = [];
+
+            let song = songsDatabase[lang][coll].find(s => s.number === number);
+            
+            if (song) {
+                song.lyrics = lyrics;
+                song.hasLyrics = true;
+                if (title) song.title = title;
+            } else {
+                songsDatabase[lang][coll].push({
+                    number: number,
+                    title: title || `Cantique ${number}`,
+                    lyrics: lyrics,
+                    hasLyrics: true
+                });
+                songsDatabase[lang][coll].sort((a, b) => a.number - b.number);
+            }
+
+            saveToLocalStorage();
+            updateStats();
+            
+            clearForm();
+            
+            alert('✅ Cantique sauvegardé avec succès!');
+            
+            // Auto-refresh if we're viewing the collection we just added to
+            if (document.getElementById('songs-list').classList.contains('active') && currentCollection === coll) {
+                showSongsList();
+            }
+        }
+
+        function editSong(lang, coll, number) {
+            if (!isAdminAuthenticated) {
+                alert('❌ Accès refusé!');
+                return;
+            }
+            
+            const song = songsDatabase[lang][coll].find(s => s.number === number);
+            if (!song) return;
+
+            editingMode = true;
+            editingSong = { lang, coll, number };
+            quickAddCollection = null;
+
+            document.getElementById('admin-lang').value = lang;
+            document.getElementById('admin-collection').value = coll;
+            document.getElementById('admin-number').value = number;
+            document.getElementById('admin-title').value = song.title;
+            document.getElementById('admin-lyrics').value = song.lyrics;
+
+            document.getElementById('editing-indicator').style.display = 'block';
+            document.getElementById('editing-song-info').textContent = `#${number} - ${song.title}`;
+            document.getElementById('form-title').textContent = 'Modifier le Cantique';
+            document.getElementById('cancel-btn').style.display = 'block';
+            document.getElementById('quick-add-indicator').style.display = 'none';
+
+            toggleAdminPanel();
+        }
+
+        function cancelEdit() {
+            clearForm();
+        }
+
+        function clearForm() {
+            editingMode = false;
+            editingSong = null;
+            quickAddCollection = null;
+            
+            document.getElementById('admin-number').value = '';
+            document.getElementById('admin-title').value = '';
+            document.getElementById('admin-lyrics').value = '';
+            
+            document.getElementById('editing-indicator').style.display = 'none';
+            document.getElementById('quick-add-indicator').style.display = 'none';
+            document.getElementById('form-title').textContent = 'Ajouter un Cantique';
+            document.getElementById('cancel-btn').style.display = 'none';
+        }
+
+        function deleteSong(lang, coll, number) {
+            if (!isAdminAuthenticated) {
+                alert('❌ Accès refusé!');
+                return;
+            }
+            
+            const song = songsDatabase[lang][coll].find(s => s.number === number);
+            if (!song) return;
+
+            songToDelete = { lang, coll, number, song };
+            document.getElementById('delete-song-info').textContent = `#${number} - ${song.title}`;
+            document.getElementById('delete-modal').classList.add('active');
+        }
+
+        function closeDeleteModal() {
+            document.getElementById('delete-modal').classList.remove('active');
+            songToDelete = null;
+        }
+
+        function confirmDelete() {
+            if (!songToDelete) return;
+
+            const { lang, coll, number } = songToDelete;
+            const index = songsDatabase[lang][coll].findIndex(s => s.number === number);
+            
+            if (index !== -1) {
+                songsDatabase[lang][coll].splice(index, 1);
+                saveToLocalStorage();
+                updateStats();
+                alert('✅ Cantique supprimé avec succès!');
+                
+                if (document.getElementById('songs-list').classList.contains('active')) {
+                    showSongsList();
+                }
+            }
+
+            closeDeleteModal();
+        }
+
+        function updateStats() {
+            let total = 0, complete = 0, empty = 0;
+            
+            for (let lang in songsDatabase) {
+                for (let coll in songsDatabase[lang]) {
+                    songsDatabase[lang][coll].forEach(song => {
+                        total++;
+                        if (song.hasLyrics && song.lyrics.trim()) {
+                            complete++;
+                        } else {
+                            empty++;
+                        }
+                    });
+                }
+            }
+            
+            document.getElementById('stat-total').textContent = total;
+            document.getElementById('stat-complete').textContent = complete;
+            document.getElementById('stat-empty').textContent = empty;
+            
+            updateCounts();
+        }
+
+        function updateCounts() {
+            let frCount = 0, crCount = 0;
+            
+            if (songsDatabase.francais) {
+                for (let coll in songsDatabase.francais) {
+                    frCount += songsDatabase.francais[coll].length;
+                }
+            }
+            
+            if (songsDatabase.creole) {
+                for (let coll in songsDatabase.creole) {
+                    crCount += songsDatabase.creole[coll].length;
+                }
+            }
+            
+            document.getElementById('count-fr').textContent = `(${frCount})`;
+            document.getElementById('count-cr').textContent = `(${crCount})`;
+        }
+
+        function exportData() {
+            if (!isAdminAuthenticated) {
+                alert('❌ Accès refusé!');
+                return;
+            }
+            
+            const dataStr = JSON.stringify(songsDatabase, null, 2);
+            const dataBlob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'chants-desperance-data.json';
+            link.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function importData(event) {
+            if (!isAdminAuthenticated) {
+                alert('❌ Accès refusé!');
+                return;
+            }
+            
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    
+                    for (let lang in imported) {
+                        if (!songsDatabase[lang]) songsDatabase[lang] = {};
+                        for (let coll in imported[lang]) {
+                            songsDatabase[lang][coll] = imported[lang][coll];
+                        }
+                    }
+                    
+                    saveToLocalStorage();
+                    updateStats();
+                    alert('✅ Données importées avec succès!');
+                } catch (err) {
+                    alert('❌ Erreur lors de l\'import: ' + err.message);
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+                currentLanguage = this.dataset.lang;
+                
+                // Sync the admin panel language selector with the active tab
+                document.getElementById('admin-lang').value = currentLanguage;
+                
+                // Refresh the songs list if we're viewing one
+                if (document.getElementById('songs-list').classList.contains('active')) {
+                    showSongsList();
+                }
+                
+                // Update the main view to show language change
+                renderCollections();
+            });
+        });
+
+        document.getElementById('search-input').addEventListener('input', function(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            const songItems = document.querySelectorAll('.song-item');
+            
+            songItems.forEach(item => {
+                const number = item.querySelector('.song-number').textContent.toLowerCase();
+                const title = item.querySelector('.song-title').textContent.toLowerCase();
+                if (number.includes(searchTerm) || title.includes(searchTerm)) {
+                    item.style.display = 'flex';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        });
+
+        function showMain() {
+            document.getElementById('main-view').style.display = 'block';
+            document.getElementById('songs-list').classList.remove('active');
+            document.getElementById('song-viewer').classList.remove('active');
+        }
+
+        function showSongsList() {
+            const songsContainer = document.getElementById('songs-container');
+            const collectionTitle = document.getElementById('current-collection-title');
+            
+            collectionTitle.textContent = collectionNames[currentCollection];
+            songsContainer.innerHTML = '';
+            
+            const collectionSongs = (songsDatabase[currentLanguage] && songsDatabase[currentLanguage][currentCollection]) || [];
+            
+            if (collectionSongs.length === 0) {
+                songsContainer.innerHTML = `
+                    <div class="no-lyrics-message">
+                        <h3>Aucun cantique dans cette collection</h3>
+                        <p>Les cantiques seront ajoutés par l'administrateur</p>
+                    </div>
+                `;
+            } else {
+                collectionSongs.forEach(song => {
+                    const hasLyrics = song.hasLyrics && song.lyrics.trim();
+                    const songItem = document.createElement('div');
+                    songItem.className = 'song-item' + (hasLyrics ? '' : ' no-lyrics');
+                    
+                    const adminButtons = isAdminAuthenticated ? `
+                        <div class="song-actions">
+                            <button class="action-btn btn-view" onclick="event.stopPropagation(); showSong(${JSON.stringify(song).replace(/"/g, '&quot;')})">
+                                👁️ Voir
+                            </button>
+                            <button class="action-btn btn-edit" onclick="event.stopPropagation(); editSong('${currentLanguage}', '${currentCollection}', ${song.number})">
+                                ✏️ Éditer
+                            </button>
+                            <button class="action-btn btn-delete" onclick="event.stopPropagation(); deleteSong('${currentLanguage}', '${currentCollection}', ${song.number})">
+                                🗑️ Supprimer
+                            </button>
+                        </div>
+                    ` : '';
+                    
+                    songItem.innerHTML = `
+                        <div class="song-item-left" onclick="showSong(${JSON.stringify(song).replace(/"/g, '&quot;')})">
+                            <span class="song-number">${song.number}</span>
+                            <span class="song-title">${song.title}</span>
+                            <span class="song-status ${hasLyrics ? 'status-complete' : 'status-empty'}">
+                                ${hasLyrics ? '✓' : '○'}
+                            </span>
+                        </div>
+                        ${adminButtons}
+                    `;
+                    songsContainer.appendChild(songItem);
+                });
+            }
+
+            document.getElementById('main-view').style.display = 'none';
+            document.getElementById('songs-list').classList.add('active');
+            document.getElementById('song-viewer').classList.remove('active');
+            document.getElementById('search-input').value = '';
+        }
+
+        function showSong(song) {
+            currentSong = song;
+            const songContent = document.getElementById('song-content');
+            
+            if (!song.hasLyrics || !song.lyrics.trim()) {
+                songContent.innerHTML = `
+                    <div class="song-header">
+                        ${song.number}. ${song.title}
+                    </div>
+                    <div class="no-lyrics-message">
+                        <h3>⚠️ Paroles non disponibles</h3>
+                        <p>Ce cantique n'a pas encore de paroles.</p>
+                    </div>
+                `;
+            } else {
+                songContent.innerHTML = `
+                    <div class="song-header">
+                        <div style="font-size: 0.5em; color: #999; margin-bottom: 10px;">
+                            ${collectionNames[currentCollection]}
+                        </div>
+                        ${song.number}. ${song.title}
+                    </div>
+                    <div class="lyrics" style="font-size: ${fontSize}em;">${song.lyrics}</div>
+                `;
+            }
+
+            document.getElementById('songs-list').classList.remove('active');
+            document.getElementById('song-viewer').classList.add('active');
+        }
+
+        function printSong() {
+            if (!currentSong) return;
+            window.print();
+        }
+
+        function shareSong() {
+            if (!currentSong) return;
+            
+            const shareText = `${collectionNames[currentCollection]} - ${currentSong.number}. ${currentSong.title}`;
+            const shareUrl = window.location.href;
+            
+            if (navigator.share) {
+                navigator.share({
+                    title: shareText,
+                    text: `${shareText}\n\n${currentSong.lyrics}`,
+                    url: shareUrl
+                }).catch(err => {
+                    copyToClipboard();
+                });
+            } else {
+                copyToClipboard();
+            }
+        }
+
+        function copyToClipboard() {
+            const shareText = `${collectionNames[currentCollection]} - ${currentSong.number}. ${currentSong.title}\n\n${currentSong.lyrics}\n\nVia: ${window.location.href}`;
+            
+            navigator.clipboard.writeText(shareText).then(() => {
+                alert('✅ Cantique copié dans le presse-papiers!');
+            }).catch(() => {
+                alert('❌ Impossible de copier.');
+            });
+        }
+
+        function increaseFontSize() {
+            fontSize = Math.min(fontSize + 0.1, 2);
+            if (currentSong) showSong(currentSong);
+        }
+
+        function decreaseFontSize() {
+            fontSize = Math.max(fontSize - 0.1, 0.8);
+            if (currentSong) showSong(currentSong);
+        }
+
+        // Initialize
+        loadCollectionsConfig();
+        initializeSongDatabase();
+        renderCollections();
+        updateStats();
+        
+        // Sync admin panel language selector with the active tab on page load
+        document.getElementById('admin-lang').value = currentLanguage;
+    </script>
+</body>
+</html>
